@@ -1,0 +1,14 @@
+CaseNumber,FirstName,LastName,DateOfBirth,CountyName,Email
+IA0000060001,MARIA,GARCIA,04/12/1985,Story,Maria.Garcia@Example.org
+IA0000060002,james,o'neil,11/30/1972,Linn,james.oneil@example.org
+IA0000060003,  Priya ,  Patel ,07/04/1990,Dallas,
+IA0000060004,Samuel,Okafor,01/15/1966,Polk,samuel.okafor@example.org
+IA0000060005,Lena,Nguyen,13/45/1988,Jasper,lena.nguyen@example.org
+IA0000060006,,Brooks,03/22/1979,Clay,brooks@example.org
+IA0000060007,Omar,Haddad,09/09/2031,Benton,omar.haddad@example.org
+IA0000060008,Grace,Lindqvist,05/18/1995,Madison,grace.lindqvist-at-example.org
+IA00000600X9,Peter,Walsh,02/02/1982,Union,peter.walsh@example.org
+IA0000060010,Ana,Silva,08/08/1958,Page,ana.silva@example.org
+IA0000060010,Ana,Silva-Costa,08/08/1958,Page,ana.silvacosta@example.org
+IA0000000001,Alex,Smith-Reed,06/01/1980,Ringgold,alex.smithreed@example.org
+IA0000000002,Jordan,Johnson,10/10/1975,Taylor,jordan.j@example.org

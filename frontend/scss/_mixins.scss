@@ -1,0 +1,25 @@
+@use "variables" as *;
+
+// Visible, high-contrast focus indicator for keyboard users (2.4.7)
+@mixin focus-ring {
+  outline: 3px solid $color-focus;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px $color-text;
+}
+
+// Hide visually but keep available to screen readers
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@mixin from($bp) {
+  @media (min-width: $bp) { @content; }
+}

@@ -1,0 +1,68 @@
+# Azure DevOps CI: build + test the API, compile Sass, run automated accessibility checks.
+trigger:
+  branches:
+    include: [ main ]
+pr:
+  branches:
+    include: [ main ]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+
+stages:
+- stage: Build
+  jobs:
+  - job: Api
+    displayName: .NET API - build and test
+    steps:
+    - task: UseDotNet@2
+      inputs:
+        packageType: sdk
+        version: 8.0.x
+    - script: dotnet restore api/BenefitsApi.Tests/BenefitsApi.Tests.csproj
+      displayName: Restore
+    - script: dotnet build api/BenefitsApi.Tests/BenefitsApi.Tests.csproj -c $(buildConfiguration) --no-restore
+      displayName: Build
+    - script: dotnet test api/BenefitsApi.Tests/BenefitsApi.Tests.csproj -c $(buildConfiguration) --no-build --logger trx --results-directory $(Agent.TempDirectory)
+      displayName: Unit tests
+    - task: PublishTestResults@2
+      condition: succeededOrFailed()
+      inputs:
+        testResultsFormat: VSTest
+        testResultsFiles: '$(Agent.TempDirectory)/**/*.trx'
+    - script: dotnet publish api/BenefitsApi/BenefitsApi.csproj -c $(buildConfiguration) -o $(Build.ArtifactStagingDirectory)/api
+      displayName: Publish
+    - publish: $(Build.ArtifactStagingDirectory)/api
+      artifact: benefits-api
+
+  - job: Frontend
+    displayName: Front end - Sass + accessibility
+    steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: 20.x
+    - script: |
+        cd frontend
+        npm install
+        npx playwright install --with-deps chromium
+        npm run build:css
+        npm run test:a11y
+      displayName: Build CSS and run axe checks (fails the build on any WCAG 2.1 AA violation)
+
+  - job: Database
+    displayName: SQL scripts - deploy to throwaway SQL Server and smoke test
+    steps:
+    - script: |
+        docker run -d --name sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$(SqlSaPassword)" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+        sleep 30
+        for f in sql/01_schema.sql sql/02_seed_data.sql sql/03_indexes.sql sql/04_stored_procedures.sql sql/06_etl_procedures.sql; do
+          docker exec -i sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$(SqlSaPassword)" -C -b -i /dev/stdin < "$f" || exit 1
+        done
+        docker exec sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$(SqlSaPassword)" -C -b -d BenefitsSample \
+          -Q "EXEC dbo.usp_Report_EnrollmentSummary @StartDate='2025-01-01', @EndDate='2025-12-31';" > /dev/null
+      displayName: Deploy schema and run report procedure
+      env:
+        SqlSaPassword: $(SqlSaPassword)   # secret pipeline variable, never committed

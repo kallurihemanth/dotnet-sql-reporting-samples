@@ -1,0 +1,16 @@
+{
+  "name": "accessible-benefits-form",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WCAG 2.1 AA sample form with automated axe-core checks",
+  "scripts": {
+    "build:css": "sass --no-source-map scss/styles.scss css/styles.css",
+    "watch:css": "sass --watch --no-source-map scss/styles.scss css/styles.css",
+    "test:a11y": "node tests/a11y.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "playwright": "^1.48.0",
+    "sass": "^1.80.0"
+  }
+}
